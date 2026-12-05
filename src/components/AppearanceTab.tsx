@@ -25,7 +25,7 @@ import {
   type YDir,
 } from '../form'
 import {iconUrl} from '../icons'
-import {aioaSlug, parseHex} from '../util'
+import {aioaSlug, parseHex, wholeNumber} from '../util'
 import {cssVars, PositionGrid, WholeNumberInput} from './fields'
 
 export type AppearanceRefs = {
@@ -376,15 +376,18 @@ function IconTypeSection({state, update}: Pick<Props, 'state' | 'update'>) {
 /* ---------- Icon size ---------- */
 
 /**
- * "Set an exact size in pixels" switched on: an empty exact size starts from the selected
- * preset's size in px (Big 75, Medium 65, Default 55, Small 45, Extra small 35).
+ * "Set an exact size in pixels" switched on: what the exact size starts from.
+ *   empty            the selected preset's size in px (Big 75, Medium 65, Default 55, Small 45, Extra small 35)
+ *   outside 24 - 150 the nearest permitted size (e.g. an older saved 20 starts at 24)
+ *   otherwise        the size as it is
  */
 function startSize(state: AppearanceState): string {
-  if (state.iconSizeCustom.trim() !== '') {
-    return state.iconSizeCustom
+  const size = wholeNumber(state.iconSizeCustom, null)
+  if (size === null) {
+    const preset = AIOA_ICON_SIZES.find(([value]) => value === state.iconSize)
+    return preset ? String(preset[2]) : String(SIZE_MIN)
   }
-  const preset = AIOA_ICON_SIZES.find(([value]) => value === state.iconSize)
-  return preset ? String(preset[2]) : ''
+  return String(Math.min(SIZE_MAX, Math.max(SIZE_MIN, size)))
 }
 
 function IconSizeSection({state, update, refs}: Omit<Props, 'setQuietly'>) {

@@ -199,6 +199,15 @@ export const AIOA_CSS = `
 
 /* Native checkboxes and radios in the brand color */
 :where(.aioa-root) :is(input[type="checkbox"], input[type="radio"]) { width: 18px; height: 18px; margin: 0; flex-shrink: 0; accent-color: var(--accent); }
+
+/*
+ * Keep the browser's own checkboxes, radios, select arrows and color picker. Newer Sanity UI
+ * versions reset every form control to "appearance: none" (@layer sui.global), which hides
+ * them. These rules are not in a layer, so they win; the switches set their own appearance.
+ */
+:where(.aioa-root) :is(input[type="checkbox"], input[type="radio"], input[type="color"], select) {
+  -webkit-appearance: auto; -moz-appearance: auto; appearance: auto;
+}
 .aioa-check { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 16px; cursor: pointer; }
 
 /* ---------- Loading / error ---------- */

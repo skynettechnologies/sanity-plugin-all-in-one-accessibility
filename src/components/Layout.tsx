@@ -140,7 +140,7 @@ export function UpgradeBanner() {
             </p>
           ) : (
             <p>
-              Upgrade to unlock <strong>90+ Premium Accessibility Features</strong> and make your
+              Upgrade to unlock <strong>100+ Premium Accessibility Features</strong> and make your
               website even more inclusive.
             </p>
           )}
@@ -336,7 +336,7 @@ export function Lockable({
             <p className="aioa-lock-text" id={`${lockId}-text`}>
               {expired
                 ? 'Your paid plan has expired. Renew it to view all 100+ features again.'
-                : 'Try a 10-day free trial to view all 90+ features.'}
+                : 'Try a 10-day free trial to view all 100+ features.'}
             </p>
             {expired ? (
               <DashboardButton id={`renew-${lockId}`} className="aioa-btn aioa-btn-primary">

@@ -215,7 +215,7 @@ Configure the widget from the Sanity admin panel.
 
 An exact position can be set from 0 to 500 px and an exact icon size from 24 to 150 px. On a paid plan, the **Paid Features** tab (widget position for mobile, custom links, widget switches), the **Accessibility Score** tab and the **Dashboard** button are also available.
 
-A website that is not registered yet is registered for the free widget the first time the tool opens. The website domain and the admin's name and email (the signed-in Sanity user, or the `username` / `email` plugin options) are then sent to Skynet Technologies, and your browser's location is checked once with ipapi.co to tell whether you are in the EU. If your Studio has a Content Security Policy, allow the domains in the CORS table below in `connect-src`.
+A website that is not registered yet is registered for the free widget the first time the tool opens. The website domain and the admin's name and email (the signed-in Sanity user, or the `username` / `email` plugin options) are then sent to Skynet Technologies, and your browser's location is checked once with ipapi.co to tell whether you are in the EU (when ipapi.co can't answer, your computer's time zone is used instead). If your Studio has a Content Security Policy, allow the domains in the CORS table below in `connect-src`.
 
 ## Demo
 
@@ -338,6 +338,15 @@ For more details, explore [**accessibility partnership opportunities**](https://
 ![App Screenshot](https://www.skynettechnologies.com/sites/default/files/screenshot-6-free.jpg?v=3)
 
 ![App Screenshot](https://www.skynettechnologies.com/sites/default/files/screenshot-7-free.jpg?v=3)
+
+## Changelog
+
+### 1.1.7
+
+- **EU detection:** When ipapi.co can't answer (for example a 403 bot check, a 429 rate limit, a network error or a timeout), your computer's time zone now decides whether you are in the EU. Before, such websites were always registered as outside the EU.
+- **Settings controls:** The "Set an exact position in pixels" and "Set an exact size in pixels" checkboxes, the widget size radio buttons, the Horizontal / Vertical dropdown arrows and the color picker are visible again, in light and dark mode. Newer Sanity UI versions reset these controls in the whole Studio, which had hidden them.
+- **Exact icon size:** Turning on "Set an exact size in pixels" now moves a saved size outside 24 - 150 px to the nearest permitted size (for example, 20 px starts at 24 px). An empty size still starts from the selected preset size.
+- **Feature count:** The free plan banner and the locked tabs now say 100+ features, the same as the expired plan texts and this README.
 
 ## Credits
 

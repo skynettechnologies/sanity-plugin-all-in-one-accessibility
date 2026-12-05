@@ -14,7 +14,7 @@
  *                        asked for only when the "Dashboard" button is clicked
  *   getScanDetails       Accessibility Score tab: scan results of a domain (paid plans)
  *   saveSettings         widget-setting-update-platform (Save Changes)
- *   noRequiredEu         ipapi.co EU check, only right before registerDomain
+ *   noRequiredEu         EU check (ipapi.co, else the time zone), only right before registerDomain
  */
 
 /* eslint-disable camelcase -- field names are the Skynet API's (snake_case) */
@@ -22,6 +22,7 @@
 import {
   AIOA_API_BASE,
   AIOA_CHECK_WEBSITE_API,
+  AIOA_EU_TIME_ZONES,
   AIOA_GEO_API,
   AIOA_GEO_TIMEOUT,
   AIOA_HTTP_TIMEOUT,
@@ -238,21 +239,41 @@ export async function saveSettings(fields: Fields): Promise<void> {
 }
 
 /**
- * Is the admin in the EU? ipapi.co (from the admin's browser).
- * Resolves with no_required_eu: "0" when in_eu is true, otherwise "1"
- * (also when ipapi.co fails, is rate limited or takes longer than 8 seconds).
+ * Is the admin in the EU? Resolves with no_required_eu: "0" in the EU, "1" not in the EU.
+ *   1. ipapi.co (from the admin's browser): its in_eu.
+ *   2. ipapi.co gave no answer (403 bot check, 429 rate limit, network error, not JSON or
+ *      longer than 8 seconds): the admin's time zone (AIOA_EU_TIME_ZONES), so an EU website
+ *      is not registered as "not EU" just because ipapi.co refused the request.
  */
 export async function noRequiredEu(): Promise<string> {
+  const inEu = (await ipapiInEu()) ?? timeZoneInEu()
+  return inEu ? '0' : '1'
+}
+
+/** ipapi.co's in_eu, or null when it gave no answer */
+async function ipapiInEu(): Promise<boolean | null> {
   const controller = new AbortController()
   const timer = window.setTimeout(() => controller.abort(), AIOA_GEO_TIMEOUT)
   try {
     const res = await fetch(AIOA_GEO_API, {credentials: 'omit', signal: controller.signal})
+    if (!res.ok) {
+      return null // 403 (bot check), 429 (rate limited), ...
+    }
     const data: unknown = await res.json()
-    return isObject(data) && data.in_eu === true ? '0' : '1'
+    return isObject(data) && typeof data.in_eu === 'boolean' ? data.in_eu : null
   } catch {
-    return '1'
+    return null // network error, timeout or not JSON
   } finally {
     window.clearTimeout(timer)
+  }
+}
+
+/** Is the browser's time zone one of an EU member state? */
+function timeZoneInEu(): boolean {
+  try {
+    return AIOA_EU_TIME_ZONES.has(Intl.DateTimeFormat().resolvedOptions().timeZone)
+  } catch {
+    return false
   }
 }
 

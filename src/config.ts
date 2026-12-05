@@ -33,8 +33,56 @@ export const AIOA_CHECK_WEBSITE_API = 'https://ada.skynettechnologies.us/check-w
 /**
  * EU check: the browser calls it once, only before a new website is registered. Its "in_eu"
  * sets no_required_eu for add-user-domain: in_eu true -> 0 (EU), otherwise 1 (not EU).
+ * When it gives no answer (403 bot check, 429 rate limit, network error, timeout), the
+ * admin's time zone decides instead (AIOA_EU_TIME_ZONES).
  */
 export const AIOA_GEO_API = 'https://ipapi.co/json'
+
+/**
+ * Time zones of the EU member states (IANA names, with their older aliases), used when
+ * ipapi.co gives no answer. Includes the Canary Islands, Ceuta, Madeira, the Azores and
+ * Åland; leaves out the outermost regions with their own country codes (e.g. Réunion).
+ */
+export const AIOA_EU_TIME_ZONES: ReadonlySet<string> = new Set([
+  'Africa/Ceuta',
+  'Asia/Famagusta',
+  'Asia/Nicosia',
+  'Atlantic/Azores',
+  'Atlantic/Canary',
+  'Atlantic/Madeira',
+  'Eire',
+  'Europe/Amsterdam',
+  'Europe/Athens',
+  'Europe/Berlin',
+  'Europe/Bratislava',
+  'Europe/Brussels',
+  'Europe/Bucharest',
+  'Europe/Budapest',
+  'Europe/Busingen',
+  'Europe/Copenhagen',
+  'Europe/Dublin',
+  'Europe/Helsinki',
+  'Europe/Lisbon',
+  'Europe/Ljubljana',
+  'Europe/Luxembourg',
+  'Europe/Madrid',
+  'Europe/Malta',
+  'Europe/Mariehamn',
+  'Europe/Nicosia',
+  'Europe/Paris',
+  'Europe/Prague',
+  'Europe/Riga',
+  'Europe/Rome',
+  'Europe/Sofia',
+  'Europe/Stockholm',
+  'Europe/Tallinn',
+  'Europe/Vienna',
+  'Europe/Vilnius',
+  'Europe/Warsaw',
+  'Europe/Zagreb',
+  'Poland',
+  'Portugal',
+])
 
 /** "Upgrade to Paid Plan" destination */
 export const AIOA_UPGRADE_URL = 'https://ada.skynettechnologies.us/trial-subscription'
@@ -42,7 +90,7 @@ export const AIOA_UPGRADE_URL = 'https://ada.skynettechnologies.us/trial-subscri
 /** Seconds before a Skynet API call gives up */
 export const AIOA_HTTP_TIMEOUT = 30
 
-/** Milliseconds to wait for ipapi.co before registering as "not EU" */
+/** Milliseconds to wait for ipapi.co before the time zone decides (see AIOA_GEO_API) */
 export const AIOA_GEO_TIMEOUT = 8000
 
 /* ---------- SkynetAccessibility Scanner API (Accessibility Score tab) ---------- */
