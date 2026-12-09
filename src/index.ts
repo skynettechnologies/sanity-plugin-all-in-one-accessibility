@@ -1,9 +1,13 @@
+import {lazy} from 'react'
 import {definePlugin, type Tool} from 'sanity'
 
 import PluginIcon from './icon'
-import SettingsPage, {type AllinOneAccessibilityOptions} from './plugin'
+import type {AllinOneAccessibilityOptions} from './plugin'
 
 export type {AllinOneAccessibilityOptions}
+
+// The settings page imports from Sanity's internals entry, which must load only with the tool
+const SettingsPage = lazy(() => import('./plugin'))
 
 /**
  * All in One Accessibility® settings as a Studio tool.
