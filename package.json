@@ -32,17 +32,13 @@
   "exports": {
     ".": {
       "source": "./src/index.ts",
-      "import": "./dist/index.js",
       "default": "./dist/index.js"
     },
     "./package.json": "./package.json"
   },
   "publishConfig": {
     "exports": {
-      ".": {
-        "import": "./dist/index.js",
-        "default": "./dist/index.js"
-      },
+      ".": "./dist/index.js",
       "./package.json": "./package.json"
     }
   },
@@ -59,8 +55,8 @@
     "watch": "pkg-utils watch --strict"
   },
   "devDependencies": {
-    "@sanity/pkg-utils": "^10.9.0",
-    "@sanity/plugin-kit": "^6.0.3",
+    "@sanity/pkg-utils": "^14.3.5",
+    "@sanity/plugin-kit": "^12.0.0",
     "@types/react": "^19.0.10",
     "@typescript-eslint/eslint-plugin": "^8.25.0",
     "@typescript-eslint/parser": "^8.25.0",
@@ -72,24 +68,26 @@
     "eslint-plugin-react-hooks": "^5.1.0",
     "prettier": "^3.5.2",
     "prettier-plugin-packagejson": "^2.5.8",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "react-router-dom": "^7.2.0",
-    "sanity": "^6.3.0",
-    "styled-components": "^6.4.3",
-    "typescript": "^5.7.3"
+    "sanity": "^7.0.0",
+    "styled-components": "^6.7.0",
+    "typescript": "^6.0.3"
   },
   "peerDependencies": {
-    "react": "^18 || ^19",
-    "sanity": "^4 || ^5 || ^6"
+    "react": "^19.2.2",
+    "sanity": "^6.28.0 || ^7.0.0"
   },
   "engines": {
-    "node": ">=20.19 <22 || >=22.12"
+    "node": ">=22.12"
   },
   "sanityPlugin": {
     "verifyPackage": {
       "tsc": false,
-      "incompatiblePlugin": false
+      "incompatiblePlugin": false,
+      "oxfmt": false,
+      "oxlint": false
     }
   },
   "browserslist": [

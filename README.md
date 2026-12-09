@@ -89,8 +89,8 @@ English (USA), English (UK), English (Australian), English (Canadian), English (
 
 ## Prerequisites
 
-- Sanity Studio v4, v5 or v6 (React 18 or 19)
-- Node.js 20.19+ or 22.12+
+- Sanity Studio 6.28+ or v7 (React 19.2.2+)
+- Node.js 22.12+
 
 - Tested and verified on Sanity Studio 6.24
 
