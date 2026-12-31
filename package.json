@@ -1,6 +1,6 @@
 {
   "name": "sanity-plugin-all-in-one-accessibility",
-  "version": "1.1.7",
+  "version": "1.2.0",
   "description": "Website accessibility widget for improving WCAG 2.0, 2.1, 2.2, and ADA, EAA compliance!",
   "keywords": [
     "sanity",
@@ -48,7 +48,8 @@
   },
   "types": "./dist/index.d.ts",
   "files": [
-    "dist"
+    "dist",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "build": "plugin-kit verify-package --silent && pkg-utils build --strict --check --clean",
@@ -74,14 +75,13 @@
     "prettier-plugin-packagejson": "^2.5.8",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-router-dom": "^7.2.0",
     "sanity": "^6.3.0",
     "styled-components": "^6.4.3",
     "typescript": "^5.7.3"
   },
   "peerDependencies": {
     "react": "^18 || ^19",
-    "sanity": "^4 || ^5 || ^6"
+    "sanity": "^4 || ^5 || ^6 || ^7"
   },
   "engines": {
     "node": ">=20.19 <22 || >=22.12"

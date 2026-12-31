@@ -6,9 +6,10 @@
  * behavior as the reference app (docs/APP.md):
  *
  *   1. The website's settings load (fetchWidgetSettings). Loading never registers.
- *   2. A website that is not registered yet is registered for the free widget
- *      once: ipapi.co tells whether the admin is in the EU (no_required_eu), then
- *      registerDomain (add-user-domain) runs with the admin's name and email.
+ *   2. For a website that is not registered yet, the page first shows which details
+ *      are sent (RegisterCard). Only when the admin clicks "Set up free widget" is it
+ *      registered, once: ipapi.co tells whether the admin is in the EU (no_required_eu),
+ *      then registerDomain (add-user-domain) runs with the admin's name and email.
  *   3. The saved settings, the plan banner and the tabs for the plan are shown:
  *        free plan  Appearance Design · Paid Features · Accessibility Score (last two locked)
  *        paid plan  Accessibility Score · Paid Features · Appearance Design, plus "Dashboard"
@@ -36,6 +37,8 @@ import {
   isObject,
   noRequiredEu,
   registerDomain,
+  registrationDetails,
+  SaveRefusedError,
   saveSettings,
   toInt,
   type WidgetSettings,
@@ -54,6 +57,7 @@ import {
   UpgradeUrlContext,
 } from './components/Layout'
 import {PaidFeaturesTab, type PaidRefs} from './components/PaidFeaturesTab'
+import {RegisterCard} from './components/RegisterCard'
 import {ScoreTab, type ScoreView} from './components/ScoreTab'
 import {ToastRegion, useToasts} from './components/Toasts'
 import {REGISTER_AGAIN_AFTER, STORAGE_REGISTERED, STORAGE_TAB} from './config'
@@ -83,15 +87,16 @@ import {
 export interface AllinOneAccessibilityOptions {
   /** Website domain whose widget is set up, e.g. "www.example.com". Default: the Studio's hostname. */
   websiteUrl?: string
-  /** Admin name sent once, when a new website is registered. Default: the signed-in user's name. */
+  /** Admin name sent once, when you set up a new website. Default: the signed-in user's name. */
   username?: string
-  /** Admin email sent once, when a new website is registered. Default: the signed-in user's email. */
+  /** Admin email sent once, when you set up a new website. Default: the signed-in user's email. */
   email?: string
 }
 
 type View =
   | {name: 'load'}
   | {name: 'error'; title: string; message: string; retry: boolean}
+  | {name: 'register'}
   | {name: 'settings'}
 
 const TABS: TabName[] = ['appearance', 'paid', 'score']
@@ -147,6 +152,7 @@ export default function SettingsPage({tool}: {tool?: Tool<AllinOneAccessibilityO
   const [paid, setPaid] = useState<PaidState>(() => paidFrom({}))
   const [dirty, setDirty] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [registering, setRegistering] = useState(false)
   const [score, setScore] = useState<ScoreView>({status: 'idle'})
   // Id of the "Dashboard" / "Renew Plan" button whose sign-in link is being asked for
   const [dashboardBusy, setDashboardBusy] = useState<string | null>(null)
@@ -155,8 +161,12 @@ export default function SettingsPage({tool}: {tool?: Tool<AllinOneAccessibilityO
   const latest = useRef({appearance, paid, isPaid})
   latest.current = {appearance, paid, isPaid}
 
+  // Counts the admin's changes, so a save can tell whether the form changed while it ran
+  const edits = useRef(0)
+
   const updateAppearance = useCallback((patch: Partial<AppearanceState>) => {
     setAppearance((state) => ({...state, ...patch}))
+    edits.current += 1
     setDirty(true)
   }, [])
   const setAppearanceQuietly = useCallback((patch: Partial<AppearanceState>) => {
@@ -164,6 +174,7 @@ export default function SettingsPage({tool}: {tool?: Tool<AllinOneAccessibilityO
   }, [])
   const updatePaid = useCallback((patch: Partial<PaidState>) => {
     setPaid((state) => ({...state, ...patch}))
+    edits.current += 1
     setDirty(true)
   }, [])
   const setPaidQuietly = useCallback((patch: Partial<PaidState>) => {
@@ -286,6 +297,12 @@ export default function SettingsPage({tool}: {tool?: Tool<AllinOneAccessibilityO
     [activeDomain],
   )
 
+  /** Was the website sent for registration on this page, or in the last 10 minutes? */
+  const registrationSent = useCallback((): boolean => {
+    const sentAt = Number(storage.get(STORAGE_REGISTERED + activeDomain)) || 0
+    return Boolean(register.current.promise) || Date.now() - sentAt < REGISTER_AGAIN_AFTER
+  }, [activeDomain])
+
   /**
    * Register the free widget for the website, at most once: once per page, and not
    * again within 10 minutes (also after a reload) while its settings are syncing.
@@ -295,8 +312,7 @@ export default function SettingsPage({tool}: {tool?: Tool<AllinOneAccessibilityO
     if (current.promise && !current.settled) {
       return current.promise // already running (e.g. a second load while registering)
     }
-    const sentAt = Number(storage.get(STORAGE_REGISTERED + activeDomain)) || 0
-    if (current.promise || (sentAt > 0 && Date.now() - sentAt < REGISTER_AGAIN_AFTER)) {
+    if (registrationSent()) {
       return Promise.reject(
         new PendingError(
           'Your website was just registered, and its settings are not ready yet. Please try again in a moment.',
@@ -325,7 +341,7 @@ export default function SettingsPage({tool}: {tool?: Tool<AllinOneAccessibilityO
     }
     promise.then(settle, settle)
     return promise
-  }, [activeDomain])
+  }, [activeDomain, registrationSent])
 
   /** Show the saved settings, the plan (banner, tab order and locks) and the site line */
   const applyResult = useCallback(
@@ -353,6 +369,17 @@ export default function SettingsPage({tool}: {tool?: Tool<AllinOneAccessibilityO
     [activeDomain],
   )
 
+  const showLoadError = useCallback(
+    (err: unknown) => {
+      if (err instanceof PendingError) {
+        showError(err.message, 'Your widget is being set up')
+      } else {
+        showError((err instanceof Error && err.message) || 'Please try again.')
+      }
+    },
+    [showError],
+  )
+
   const loadSettings = useCallback(() => {
     if (!activeDomain) {
       showError(
@@ -366,20 +393,28 @@ export default function SettingsPage({tool}: {tool?: Tool<AllinOneAccessibilityO
 
     fetchWidgetSettings(activeDomain)
       .then((result) => checkResult(result))
-      .then((result) =>
-        'not_registered' in result && result.not_registered
-          ? registerWebsite()
-          : (result as WidgetSettings),
-      )
-      .then(applyResult)
-      .catch((err: unknown) => {
-        if (err instanceof PendingError) {
-          showError(err.message, 'Your widget is being set up')
-        } else {
-          showError((err instanceof Error && err.message) || 'Please try again.')
+      .then((result) => {
+        if (!('not_registered' in result && result.not_registered)) {
+          applyResult(result as WidgetSettings)
+          return undefined
         }
+        if (registrationSent()) {
+          return registerWebsite().then(applyResult) // still being set up
+        }
+        setView({name: 'register'}) // ask before the admin's details are sent
+        return undefined
       })
-  }, [activeDomain, applyResult, registerWebsite, showError])
+      .catch(showLoadError)
+  }, [activeDomain, applyResult, registerWebsite, registrationSent, showError, showLoadError])
+
+  /** "Set up free widget": the admin agreed to send the details on the card */
+  const setUpWebsite = () => {
+    setRegistering(true)
+    registerWebsite()
+      .then(applyResult)
+      .catch(showLoadError)
+      .finally(() => setRegistering(false))
+  }
 
   // Start once (React StrictMode runs effects twice in development)
   const started = useRef(false)
@@ -451,18 +486,28 @@ export default function SettingsPage({tool}: {tool?: Tool<AllinOneAccessibilityO
       return
     }
 
+    const savedEdits = edits.current
     setSaving(true)
     saveSettings(result.params)
       .then(() => {
-        setDirty(false)
+        // Changes made while the save was running were not sent: they stay unsaved
+        const changedSince = edits.current !== savedEdits
+        setDirty(changedSince)
         toast(
           'success',
           'Settings saved successfully!',
-          'It may take a few seconds for changes to appear on your website.',
+          changedSince
+            ? 'The changes you made while saving are not saved yet. Please save again.'
+            : 'It may take a few seconds for changes to appear on your website.',
         )
       })
-      .catch(() => {
-        toast('error', 'Something went wrong.', 'Your settings were not saved. Please try again.')
+      .catch((err: unknown) => {
+        const reason = err instanceof SaveRefusedError ? err.message.replace(/[.!\s]+$/, '') : ''
+        toast(
+          'error',
+          'Something went wrong.',
+          `Your settings were not saved${reason ? `: ${reason}` : ''}. Please try again.`,
+        )
       })
       .finally(() => setSaving(false))
   }
@@ -501,6 +546,15 @@ export default function SettingsPage({tool}: {tool?: Tool<AllinOneAccessibilityO
                 </button>
               )}
             </section>
+          )}
+
+          {view.name === 'register' && (
+            <RegisterCard
+              domain={activeDomain}
+              {...registrationDetails(activeDomain, adminName, adminEmail)}
+              busy={registering}
+              onRegister={setUpWebsite}
+            />
           )}
 
           {view.name === 'settings' && (

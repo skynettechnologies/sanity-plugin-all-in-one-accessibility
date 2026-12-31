@@ -85,14 +85,20 @@ Any website frontend that renders your Sanity content, such as plain HTML and Re
 
 ## Supported Languages (190+)
 
-English (USA), English (UK), English (Australian), English (Canadian), English (South Africa), Español, Español (Mexicano), Deutsch, عربى, Português, Português (Brazil), 日本語, Français, Italiano, Polski, Pусский, 中文, 中文 (Traditional), עִברִית, Magyar, Slovenčina, Suomenkieli, Türkçe, Ελληνικά, Latinus, Български, Català, Čeština, Dansk, Nederlands, हिंदी, Bahasa Indonesia, 한국인, Lietuvių, Bahasa Melayu, Norsk, Română, Slovenščina, Svenska, แบบไทย, Українська, Việt Nam, বাঙালি, සිංහල, አማርኛ, Hmoob, မြန်မာ, Eesti keel, latviešu, Cрпски, Hrvatski, ქართული, ʻŌlelo Hawaiʻi, Cymraeg, Cebuano, Samoa, Kreyòl ayisyen, Føroyskt, Crnogorski, Azerbaijani, Euskara, Tagalog, Galego, Norsk Bokmål, فارسی, ਪੰਜਾਬੀ, shqiptare, Hայերեն, অসমীয়া, Aymara, Bamanankan, беларускі, bosanski, Corsu, ދިވެހި, Esperanto, Eʋegbe, Frisian, guarani, ગુજરાતી, Hausa, íslenskur, Igbo, Gaeilge, basa jawa, ಕನ್ನಡ, қазақ, ខ្មែរ, Kinyarwanda, Kurdî, Кыргызча, ພາສາລາວ, Lingala, Luganda, lëtzebuergesch, македонски, Malagasy, മലയാളം, Malti, Maori, मराठी, Монгол, नेपाली, Sea, ଓଡିଆ, Afaan Oromoo, پښتو, Runasimi, संस्कृत, Gàidhlig na h-Alba, Sesotho, Shona, سنڌي, Soomaali, basa Sunda, kiswahili, тоҷикӣ, தமிழ், Татар, తెలుగు, ትግሪኛ, Tsonga, Türkmenler, Ride, اردو, ئۇيغۇر, o'zbek, isiXhosa, יידיש, Yoruba, Zulu, भोजपुरी, डोगरी, कोंकणी, Kurdî, Krio, मैथिली, Meiteilon, Mizo tawng, Sepedi, Ilocano, دری
+English (USA), English (UK), English (Australian), English (Canadian), English (South Africa), Español, Español (Mexicano), Deutsch, عربى, Português, Português (Brazil), 日本語, Français, Italiano, Polski, Русский, 中文, 中文 (Traditional), עִברִית, Magyar, Slovenčina, Suomenkieli, Türkçe, Ελληνικά, Latina, Български, Català, Čeština, Dansk, Nederlands, हिंदी, Bahasa Indonesia, 한국어, Lietuvių, Bahasa Melayu, Norsk, Română, Slovenščina, Svenska, ไทย, Українська, Việt Nam, বাংলা, සිංහල, አማርኛ, Hmoob, မြန်မာ, Eesti keel, latviešu, Српски, Hrvatski, ქართული, ʻŌlelo Hawaiʻi, Cymraeg, Cebuano, Samoa, Kreyòl ayisyen, Føroyskt, Crnogorski, Azerbaijani, Euskara, Tagalog, Galego, Norsk Bokmål, فارسی, ਪੰਜਾਬੀ, Shqip, Հայերեն, অসমীয়া, Aymara, Bamanankan, беларускі, bosanski, Corsu, ދިވެހި, Esperanto, Eʋegbe, Frisian, guarani, ગુજરાતી, Hausa, Íslenska, Igbo, Gaeilge, basa jawa, ಕನ್ನಡ, қазақ, ខ្មែរ, Kinyarwanda, Kurdî, Кыргызча, ພາສາລາວ, Lingala, Luganda, lëtzebuergesch, македонски, Malagasy, മലയാളം, Malti, Maori, मराठी, Монгол, नेपाली, Chichewa, ଓଡିଆ, Afaan Oromoo, پښتو, Runasimi, संस्कृत, Gàidhlig na h-Alba, Sesotho, Shona, سنڌي, Soomaali, basa Sunda, kiswahili, тоҷикӣ, தமிழ், Татар, తెలుగు, ትግሪኛ, Tsonga, Türkmençe, Twi (Akan), اردو, ئۇيغۇر, o'zbek, isiXhosa, יידיש, Yoruba, Zulu, भोजपुरी, डोगरी, कोंकणी, کوردیی ناوەندی, Krio, मैथिली, Meiteilon, Mizo tawng, Sepedi, Ilocano, دری
 
 ## Prerequisites
 
-- Sanity Studio v4, v5 or v6 (React 18 or 19)
-- Node.js 20.19+ or 22.12+
+One of these Sanity Studio versions, with the React and Node.js versions it needs:
 
-- Tested and verified on Sanity Studio 6.24
+| Sanity Studio | React | Node.js |
+| --- | --- | --- |
+| v7 | 19.3.1+ | 22.21+ |
+| v6 | 19.2.2+ | 22.12+ |
+| v5 | 19.2.2+ | 20.19+ or 22.12+ |
+| v4 | 18 or 19 | 20.19+ or 22.12+ |
+
+Tested and verified on Sanity Studio 7.1.0, 6.28.2, 5.31.2 and 4.0.0.
 
 ## Installation
 
@@ -128,8 +134,8 @@ All options are optional.
 | Option | Default | Description |
 | --- | --- | --- |
 | `websiteUrl` | The Studio's hostname | Website domain whose widget you set up, for example `www.your-website.com`. Set it when the Studio runs on a different host than your website (for example `*.sanity.studio`). A domain or `localhost`; IP addresses are not accepted. |
-| `username` | The signed-in Sanity user's name | Admin name sent once, when a new website is registered for the free widget. |
-| `email` | The signed-in Sanity user's email | Admin email sent once, when a new website is registered (falls back to `no-reply@<website>`). |
+| `username` | The signed-in Sanity user's name | Admin name sent once, when you set up the free widget for a new website. |
+| `email` | The signed-in Sanity user's email | Admin email sent once, when you set up the free widget for a new website (falls back to `no-reply@<website>`). |
 
 ### Add the Script
 
@@ -215,7 +221,9 @@ Configure the widget from the Sanity admin panel.
 
 An exact position can be set from 0 to 500 px and an exact icon size from 24 to 150 px. On a paid plan, the **Paid Features** tab (widget position for mobile, custom links, widget switches), the **Accessibility Score** tab and the **Dashboard** button are also available.
 
-A website that is not registered yet is registered for the free widget the first time the tool opens. The website domain and the admin's name and email (the signed-in Sanity user, or the `username` / `email` plugin options) are then sent to Skynet Technologies, and your browser's location is checked once with ipapi.co to tell whether you are in the EU (when ipapi.co can't answer, your computer's time zone is used instead). If your Studio has a Content Security Policy, allow the domains in the CORS table below in `connect-src`.
+For a website that is not registered yet, the tool first shows which details it sends: the website domain and the admin's name and email (the signed-in Sanity user, or the `username` / `email` plugin options). When you click **Set up free widget**, these are sent to Skynet Technologies, and your browser's location is checked once with ipapi.co to tell whether you are in the EU (when ipapi.co can't answer, your computer's time zone is used instead). Your name and email are not sent before you click.
+
+If your Studio has a Content Security Policy, allow the domains in the CORS table below in `connect-src`.
 
 ## Demo
 
@@ -235,7 +243,7 @@ To avoid CORS policy issues, ensure the following URLs are allowed on your websi
 | https://\*.googleapis.com | Google APIs | Services like Fonts, Translation |
 | https://\*.gstatic.com | Fonts APIs | Custom Fonts |
 | https://vlibras.gov.br | VLibras – Brazilian Sign Language Service | Sign Language |
-| https://ipapi.co | ipapi – IP Geolocation API | Called once during installation to detect an EU location and add the EU-based widget script (endpoint: `/json/`) |
+| https://ipapi.co | ipapi – IP Geolocation API | Called once when you set up the free widget, to detect an EU location and add the EU-based widget script (endpoint: `/json/`) |
 
 **Instructions**
 
@@ -293,7 +301,7 @@ AI-powered PDF accessibility remediation - upload PDFs, scan website PDFs, and d
 
 [**MS Office File Accessibility Checker**](https://www.skynettechnologies.com/file-accessibility-checker)
 
-Microsoft Office files (Word, Excel, PowerPoint) accessible quickly and cost-effectively.
+Make Microsoft Office files (Word, Excel, PowerPoint) accessible quickly and cost-effectively.
 
 [**Voice Search**](https://www.skynettechnologies.com/voice-enabled-search)
 
@@ -325,28 +333,23 @@ For more details, explore [**accessibility partnership opportunities**](https://
 
 ## Screenshots
 
-![App Screenshot](https://www.skynettechnologies.com/sites/default/files/screenshot-1-free.jpg?v=3)
+![Free AI-powered web accessibility widget with 24 features and 190+ languages](https://www.skynettechnologies.com/sites/default/files/screenshot-1-free.jpg?v=3)
 
-![App Screenshot](https://www.skynettechnologies.com/sites/default/files/screenshot-2-free.jpg?v=3)
+![Widget options: 29 icon types and eight positions, from top left to bottom right](https://www.skynettechnologies.com/sites/default/files/screenshot-2-free.jpg?v=3)
 
-![App Screenshot](https://www.skynettechnologies.com/sites/default/files/screenshot-3-free.jpg?v=3)
+![Accessibility standards the widget supports, including ADA, WCAG 2.0, 2.1 and 2.2, Section 508 and EAA EN 301 549](https://www.skynettechnologies.com/sites/default/files/screenshot-3-free.jpg?v=3)
 
-![App Screenshot](https://www.skynettechnologies.com/sites/default/files/screenshot-4-free.jpg?v=3)
+![Security and compliance badges, including SOC 2 Type 2, HIPAA, GDPR, CCPA, COPPA and ISO 27001:2022](https://www.skynettechnologies.com/sites/default/files/screenshot-4-free.jpg?v=3)
 
-![App Screenshot](https://www.skynettechnologies.com/sites/default/files/screenshot-5-free.jpg?v=3)
+![Widget color picker, with the widget and its icon matched to a blue online store](https://www.skynettechnologies.com/sites/default/files/screenshot-5-free.jpg?v=3)
 
-![App Screenshot](https://www.skynettechnologies.com/sites/default/files/screenshot-6-free.jpg?v=3)
+![Reading Mask feature: the page is dimmed except for the band under the cursor](https://www.skynettechnologies.com/sites/default/files/screenshot-6-free.jpg?v=3)
 
-![App Screenshot](https://www.skynettechnologies.com/sites/default/files/screenshot-7-free.jpg?v=3)
+![High Contrast feature: an online store shown before and after stronger colors are applied](https://www.skynettechnologies.com/sites/default/files/screenshot-7-free.jpg?v=3)
 
 ## Changelog
 
-### 1.1.7
-
-- **EU detection:** When ipapi.co can't answer (for example a 403 bot check, a 429 rate limit, a network error or a timeout), your computer's time zone now decides whether you are in the EU. Before, such websites were always registered as outside the EU.
-- **Settings controls:** The "Set an exact position in pixels" and "Set an exact size in pixels" checkboxes, the widget size radio buttons, the Horizontal / Vertical dropdown arrows and the color picker are visible again, in light and dark mode. Newer Sanity UI versions reset these controls in the whole Studio, which had hidden them.
-- **Exact icon size:** Turning on "Set an exact size in pixels" now moves a saved size outside 24 - 150 px to the nearest permitted size (for example, 20 px starts at 24 px). An empty size still starts from the selected preset size.
-- **Feature count:** The free plan banner and the locked tabs now say 100+ features, the same as the expired plan texts and this README.
+See [**CHANGELOG.md**](https://github.com/skynettechnologies/sanity-plugin-all-in-one-accessibility/blob/main/CHANGELOG.md) for the changes in every version.
 
 ## Credits
 
@@ -362,4 +365,4 @@ This plugin is developed and maintained by [website accessibility remediation co
 
 ---
 
-_README Version: 26.10.27_
+_README Version: 26.12.31_

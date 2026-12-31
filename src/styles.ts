@@ -215,6 +215,13 @@ export const AIOA_CSS = `
 .aioa-loading { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 88px 0; color: var(--muted); }
 .aioa-error-card { display: grid; justify-items: center; gap: 9px; padding: 44px 22px; text-align: center; }
 .aioa-error-card p { color: var(--muted); }
+.aioa-register-card { display: grid; justify-items: start; gap: 16px; max-width: 640px; margin: 0 auto; padding: 28px 26px; }
+.aioa-register-card p { color: var(--muted); }
+.aioa-register-card dl { width: 100%; margin: 0; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.aioa-register-card dl > div { display: flex; flex-wrap: wrap; gap: 2px 16px; padding: 11px 14px; }
+.aioa-register-card dl > div + div { border-top: 1px solid var(--border); }
+.aioa-register-card dt { width: 80px; color: var(--muted); }
+.aioa-register-card dd { flex: 1 1 200px; min-width: 0; margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 
 /* ---------- Toasts ---------- */
 

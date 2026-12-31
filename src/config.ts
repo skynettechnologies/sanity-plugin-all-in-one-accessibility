@@ -84,6 +84,9 @@ export const AIOA_EU_TIME_ZONES: ReadonlySet<string> = new Set([
   'Portugal',
 ])
 
+/** Privacy policy, linked where a new website is set up (components/RegisterCard.tsx) */
+export const AIOA_PRIVACY_URL = 'https://www.skynettechnologies.com/privacy-policy'
+
 /** "Upgrade to Paid Plan" destination */
 export const AIOA_UPGRADE_URL = 'https://ada.skynettechnologies.us/trial-subscription'
 

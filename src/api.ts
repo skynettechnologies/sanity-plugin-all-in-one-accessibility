@@ -223,9 +223,13 @@ export async function getScanDetails(domain: string): Promise<ScoreSummary | NoS
   return scoreSummary(data, isObject(site) ? site.alt_count : null)
 }
 
+/** The server answered a save but did not accept it. The message is the server's own (may be empty). */
+export class SaveRefusedError extends Error {}
+
 /**
- * Save the widget settings (widget-setting-update-platform). The response body is not
- * read; any non-2xx status rejects. Fields: docs/API.md#widget-setting-update-platform.
+ * Save the widget settings (widget-setting-update-platform). Rejects on any non-2xx status,
+ * and with SaveRefusedError when the answer is 2xx but its JSON reports an error (the API also
+ * sends errors with HTTP 200). Fields: docs/API.md#widget-setting-update-platform.
  */
 export async function saveSettings(fields: Fields): Promise<void> {
   const response = await fetch(AIOA_UPDATE_API, {
@@ -236,6 +240,35 @@ export async function saveSettings(fields: Fields): Promise<void> {
   if (!response.ok) {
     throw new Error(`Request failed (${response.status})`)
   }
+
+  let answer: unknown = null
+  const text = await response.text()
+  try {
+    answer = JSON.parse(text)
+  } catch {
+    // not JSON: only the HTTP status counts
+  }
+  if (isObject(answer) && isRefused(answer)) {
+    const reason = [answer.msg, answer.message, answer.error].find((value) => {
+      return typeof value === 'string' && value.trim() !== ''
+    })
+    throw new SaveRefusedError(toStr(reason).trim())
+  }
+}
+
+/**
+ * Does a JSON answer report an error? Only when it says so: an "error" value, or a "success" /
+ * "status" of false, 0, "error", "fail"… or 400 and up. Anything else counts as accepted.
+ */
+function isRefused(answer: JsonObject): boolean {
+  const saysNo = (value: unknown): boolean => {
+    if (!isSet(value) || typeof value === 'object') {
+      return false
+    }
+    const word = String(value).trim().toLowerCase()
+    return /^(?:false|error|fail|failed|failure)$/.test(word) || word === '0' || Number(word) >= 400
+  }
+  return !isEmpty(answer.error) || saysNo(answer.success) || saysNo(answer.status)
 }
 
 /**
@@ -282,9 +315,26 @@ function timeZoneInEu(): boolean {
  * ===================================================================== */
 
 /**
+ * The name and email sent when a website is registered. The page shows them first.
+ *   name   the admin's name, or the website when none is known
+ *   email  the admin's email, or no-reply@<website> (without "www.") when none is known
+ */
+export function registrationDetails(
+  url: string,
+  name: string,
+  email: string,
+): {name: string; email: string} {
+  const cleanName = String(name ?? '').trim()
+  const cleanEmail = String(email ?? '').trim()
+  return {
+    name: cleanName === '' ? url : cleanName,
+    email: isValidEmail(cleanEmail) ? cleanEmail : `no-reply@${url.replace(/^www\./, '')}`,
+  }
+}
+
+/**
  * Register the free widget for a domain (add-user-domain).
- *   name            the admin's name, or the website when none is known
- *   email           the admin's email, or no-reply@<website> (without "www.") when none is known
+ *   name, email     see registrationDetails
  *   no_required_eu  "0" the admin is in the EU, "1" not in the EU
  *   aioa_icon_type, aioa_icon_size, aioa_icon_size_mb
  *                   the widget icon defaults for a new website: icon type 1, Medium size on desktop and mobile
@@ -295,12 +345,8 @@ function register(
   email: string,
   noRequiredEuValue: string,
 ): Promise<JsonObject | null> {
-  const cleanName = String(name ?? '').trim()
-  const cleanEmail = String(email ?? '').trim()
-
   return post(`${AIOA_API_BASE}add-user-domain`, {
-    name: cleanName === '' ? url : cleanName,
-    email: isValidEmail(cleanEmail) ? cleanEmail : `no-reply@${url.replace(/^www\./, '')}`,
+    ...registrationDetails(url, name, email),
     company_name: '',
     website: base64(url),
     package_type: 'free-widget',

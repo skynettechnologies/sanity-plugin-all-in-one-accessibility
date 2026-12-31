@@ -16,8 +16,9 @@
  * the Studio theme changes: then the page follows the Studio again.
  */
 
-import {useCallback, useEffect, useState} from 'react'
-import {useColorSchemeSetValue, useColorSchemeValue} from 'sanity'
+import {useCallback, useContext, useEffect, useState} from 'react'
+import {useColorSchemeValue} from 'sanity'
+import {ColorSchemeSetValueContext} from 'sanity/_singletons'
 
 import {STORAGE_THEME} from './config'
 import {storage} from './util'
@@ -59,8 +60,9 @@ function readChoice(): ThemeChoice | null {
 export function useTheme(): {theme: Scheme; toggleTheme: () => void} {
   // The Studio's appearance, with System resolved to the computer's setting
   const studio: Scheme = useColorSchemeValue() === 'dark' ? 'dark' : 'light'
-  // Changes the Studio's appearance; false when its configuration fixes it
-  const setStudioScheme = useColorSchemeSetValue()
+  // Changes the Studio's appearance; false when its configuration fixes it. Read from the
+  // context, because Studio v7 no longer exports useColorSchemeSetValue (v4 to v7 have the context).
+  const setStudioScheme = useContext(ColorSchemeSetValueContext)
 
   const [choice, setChoice] = useState<ThemeChoice | null>(readChoice)
 
