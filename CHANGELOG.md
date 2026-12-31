@@ -8,6 +8,7 @@ All notable changes to `sanity-plugin-all-in-one-accessibility`, newest first. D
 - **Setting up a new website:** The tool now shows the details it sends (website, name and email) and registers the website only after you click **Set up free widget**. Before, this happened as soon as the tool opened.
 - **Save Changes:** When the server reports an error, you now see that error instead of "Settings saved successfully!".
 - **Changes made while saving:** Anything you change while a save is running now stays marked as unsaved, so it isn't lost.
+- **Icon size of a new website:** The page now selects **Medium** (65 px), the size the website really shows until you save another one. Before, it selected **Default** (55 px).
 - **README:** Corrected the supported versions and language names, and added descriptions to the screenshots.
 - **Changelog:** Moved from the README to `CHANGELOG.md`, with all earlier versions added. It now ships in the npm package.
 

@@ -171,13 +171,17 @@ export const AIOA_PRESET_COLORS: readonly (readonly [string, string])[] = [
   ['111827', 'Charcoal'],
 ]
 
-/** Settings used until the settings of a registered website are loaded (API field names) */
+/**
+ * Settings used until the settings of a registered website are loaded, and for anything a
+ * website has not saved yet (API field names). They are the widget's own defaults, so the
+ * page shows what the website shows.
+ */
 /* eslint-disable camelcase */
 export const AIOA_DEFAULTS = {
   widget_position: 'bottom_right',
   widget_color_code: `#${AIOA_DEFAULT_COLOR}`,
   widget_icon_type: 'aioa-icon-type-1',
-  widget_icon_size: 'aioa-default-icon',
+  widget_icon_size: 'aioa-medium-icon',
   widget_size: '0',
 } as const
 /* eslint-enable camelcase */
